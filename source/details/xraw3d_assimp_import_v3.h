@@ -501,6 +501,26 @@ namespace xraw3d::assimp_v3
                 }
 
                 //
+                // glTF's alpha mode (only a glTF has it; assimp gives OPAQUE when the file names none): AlphaMode 0 OPAQUE, 1 MASK, 2 BLEND,
+                // and the MASK cutoff. Absent: the importer judges the alpha by the texture
+                //
+                if (aiString Mode; aiGetMaterialString(pcMat, "$mat.gltf.alphaMode", 0, 0, &Mode) == AI_SUCCESS)
+                {
+                    const std::string_view M{ Mode.C_Str() };
+                    geom::material_instance::params p;
+                    p.m_Type    = geom::material_instance::params_type::F1;
+                    p.m_Name    = "AlphaMode";
+                    p.m_Value   = M == "BLEND" ? "2" : M == "MASK" ? "1" : "0";
+                    MatI.m_Params.push_back(p);
+
+                    float f = 0.5f;
+                    aiGetMaterialFloat(pcMat, "$mat.gltf.alphaCutoff", 0, 0, &f);
+                    p.m_Name    = "AlphaCutoff";
+                    p.m_Value   = std::to_string(f);
+                    MatI.m_Params.push_back(p);
+                }
+
+                //
                 // Shininess float
                 //
                 {
