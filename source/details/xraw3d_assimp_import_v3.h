@@ -1120,7 +1120,7 @@ namespace xraw3d::assimp_v3
                 const int           SamplingFPS         = static_cast<int>(MaxSamplingFPS > AssimpAnim.mTicksPerSecond ? AssimpAnim.mTicksPerSecond : MaxSamplingFPS);
                 const double        AnimationDuration   = AssimpAnim.mDuration / AssimpAnim.mTicksPerSecond;
                 const double        DeltaTime           = (AssimpAnim.mTicksPerSecond / SamplingFPS);
-                const int           FrameCount          = (int)std::ceil( AssimpAnim.mDuration / DeltaTime);
+                const int           FrameCount          = (int)std::lround( AssimpAnim.mDuration / DeltaTime) + 1;      // frames = intervals + 1: the last key is a frame too (ceil(duration/dt) lost it, and gave 0 frames to a one-frame pose: the clip was dropped)
                 std::vector<indices> LastPositions;
 
                 assert(FrameCount > 0);
