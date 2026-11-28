@@ -1407,6 +1407,19 @@ namespace xraw3d::assimp_v3
             }
 
             //
+            // A file with no skinned mesh (an animation exported without its mesh - Blender's armature-only export, Mixamo's "without skin"):
+            // its bones are the nodes its animations drive. Without this, no bone was found, the clip's channels matched nothing and it played
+            // the rest pose (2026-11-28: UnrealNamingFixture_WalkRoot measured 0 travel). Files with a skinned mesh keep their skin-defined bones.
+            //
+            if (NameToBone.empty())
+                for (auto iAnim = 0u; iAnim < m_pScene->mNumAnimations; ++iAnim)
+                    for (auto c = 0u; c < m_pScene->mAnimations[iAnim]->mNumChannels; ++c)
+                    {
+                        const auto& NodeName = m_pScene->mAnimations[iAnim]->mChannels[c]->mNodeName;
+                        if (const aiNode* pNode = m_pScene->mRootNode->FindNode(NodeName); pNode && NameToNode.count(NodeName.C_Str()) == 0)
+                            NameToNode[NodeName.C_Str()] = pNode;
+                    }
+            //
             // Make sure all the parent nodes are inserted in the hash table
             //
             for (auto itr1 : NameToNode)
